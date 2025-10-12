@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Portafolio | Juan José De León Guzmán</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;        /* fondo azul grisáceo oscuro */
+      --fg:#e8eef4;        /* texto */
+      --accent:#2563eb;    /* azul principal */
+      --accent2:#06b6d4;   /* cian auxiliar sutil */
+      --card:#0f172a;      /* paneles */
+      --muted:#94a3b8;     /* texto secundario */
+      --border:#1e293b;    /* bordes */
+      --shadow: 0 8px 30px rgba(0,0,0,.25);
+    }
+    :root.light{
+      --bg:#ffffff;
+      --fg:#0f172a;
+      --accent:#2563eb;
+      --accent2:#0891b2;
+      --card:#f1f5f9;
+      --muted:#475569;
+      --border:#cbd5e1;
+      --shadow: 0 6px 18px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.6 system-ui,Segoe UI,Roboto,Ubuntu,sans-serif;
+      background:var(--bg); color:var(--fg);
+    }
+    a{color:var(--accent)}
+    .container{width:min(1200px,94%); margin-inline:auto}
+    .site-header{padding:1rem 0 2rem; border-bottom:1px solid var(--border)}
+    nav{display:flex; justify-content:space-between; align-items:center; gap:.75rem}
+    .logo{color:var(--fg); text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:.5px}
+    .icon-btn{background:none; border:1px solid var(--border); color:var(--fg); padding:.5rem .75rem; border-radius:.55rem; cursor:pointer}
+    .btn{background:var(--accent); border:none; color:#eef6ff; padding:.65rem 1rem; border-radius:.6rem; font-weight:700; cursor:pointer; text-decoration:none}
+    .btn-secondary{background:transparent; border:1px solid var(--border); color:var(--fg)}
+    .btn.small, .btn-secondary.small{padding:.35rem .6rem; font-size:.9rem}
+
+    /* ====== LAYOUT: Panel izquierdo (6 slots) + contenido ====== */
+    .layout{display:grid; grid-template-columns:320px 1fr; gap:2rem; padding:2rem 0}
+    @media (max-width: 980px){ .layout{grid-template-columns:1fr} }
+    .side{
+      position:sticky; top:1rem; align-self:start;
+      background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1rem;
+    }
+    .side-header{display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.5rem}
+    .pill{display:inline-flex; align-items:center; gap:.4rem; padding:.3rem .55rem; border:1px solid var(--border); border-radius:.6rem; color:var(--muted); background:transparent; font-size:.9rem}
+    .side .lead.small{color:var(--muted); font-size:.93rem; margin:.25rem 0 1rem}
+    .slots{display:flex; flex-direction:column; gap:.9rem}
+
+    /* Slot envuelto: casilla + barra seleccionar debajo */
+    .slot-wrap{display:grid; gap:.35rem}
+
+    /* Casilla (contenido arriba/izquierda) */
+    .slot{
+      position:relative;
+      border:2px dashed var(--border); border-radius:.8rem; padding:.6rem .7rem;
+      display:grid; grid-template-columns:28px 1fr; gap:.75rem;
+      align-items:start; background:transparent; outline:none; text-align:left;
+      min-height:78px;
+    }
+    .slot:focus-within{box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+    .slot.empty{opacity:.95}
+    .slot.hover{border-color:var(--accent); background:rgba(37,99,235,.08)}
+    .slot .icon{font-size:1.2rem; align-self:start}
+    .slot .meta{min-width:0; align-self:start}
+    .slot .name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600}
+    .slot .sub{color:var(--muted); font-size:.9rem}
+    .slot progress{width:140px; height:10px; accent-color:var(--accent); margin-top:.3rem}
+
+    /* Acciones flotantes (no estorban) */
+    .quick-actions{
+      position:absolute; top:6px; right:6px; display:flex; gap:.35rem;
+      opacity:0; pointer-events:none; transition:opacity .15s ease;
+    }
+    .slot:hover .quick-actions,
+    .slot:focus-within .quick-actions{ opacity:1; pointer-events:auto; }
+    .qa-btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:28px; height:28px; border-radius:999px; border:1px solid var(--border);
+      background:rgba(15,23,42,.75);
+      color:#eaf2ff; text-decoration:none; font-size:14px; cursor:pointer;
+    }
+    :root.light .qa-btn{ background:#ffffffc8; color:#0f172a; }
+
+    /* Barra “Seleccionar” debajo del slot cuando está vacío */
+    .selectbar{display:flex; justify-content:flex-start}
+    .selectbar .select{border:1px solid var(--border); background:transparent; color:var(--fg); padding:.35rem .55rem; border-radius:.55rem; cursor:pointer; font-size:.9rem}
+
+    .side .footer-actions{display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem}
+
+    /* ====== CONTENIDO DERECHA ====== */
+    .hero{padding:.5rem 0 2rem}
+    .hero-wrap{display:grid; align-items:center; gap:2rem; grid-template-columns:1.4fr 0.6fr}
+    @media (max-width: 980px){ .hero-wrap{grid-template-columns:1fr} }
+    .hero h1{font-size:clamp(1.8rem,3vw,2.6rem); margin:.2rem 0}
+    .accent{color:var(--accent)}
+    .lead{color:var(--muted); max-width:70ch}
+    .cta-row{display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1rem}
+    .avatar{display:flex; flex-direction:column; align-items:center; gap:.6rem}
+    .avatar .photo{width:160px; height:160px; border-radius:50%; overflow:hidden; border:3px solid var(--accent); box-shadow:var(--shadow); background:linear-gradient(135deg, #111827, #0b0f1a)}
+    .avatar .photo img{width:100%; height:100%; object-fit:cover; display:block}
+    .avatar .actions{display:flex; gap:.5rem; flex-wrap:wrap}
+
+    h2{margin:1.5rem 0 1rem}
+
+    /* ====== Educación ====== */
+    .edu{display:grid; gap:1rem}
+    .edu-item{background:var(--card); border:1px solid var(--border); border-radius:.9rem; padding:1rem; display:grid; gap:.25rem}
+    .edu-item .title{font-weight:700}
+    .edu-item .org{color:var(--muted)}
+    .edu-list{margin:.4rem 0 0; padding-left:1.1rem}
+    .edu-list li{margin:.15rem 0; color:var(--muted)}
+
+    .site-footer{padding:2rem 0; border-top:1px solid var(--border); margin-top:2rem}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container">
+      #JJ</a>
+      <div><button id="themeToggle" class="icon-btn" aria-label="Cambiar tema">🌓</button></div>
+    </nav>
+  </header>
+
+  <div class="container layout">
+    <!-- ====== PANEL IZQUIERDO: 6 SLOTS ====== -->
+    <aside class="side">
+      <div class="side-header">
+        <h2 style="margin:0">Subir archivos</h2>
+        <span id="slotsCount" class="pill">0/6</span>
+      </div>
+      <p class="lead small">Arrastra a un espacio o usa “Seleccionar”. Máx. 25MB por archivo.</p>
+
+      <div id="slots" class="slots">
+        <!-- Generados estáticos para evitar páginas en blanco si falla JS -->
+        <!-- slot 1 -->
+        <div class="slot-wrap" data-index="0">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 1 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              <a class="qa-btn view" href="#" target="_blank" title="ass="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+
+        <!-- slot 2 -->
+        <div class="slot-wrap" data-index="1">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 2 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              #👁️</a>
+              #⬇️</a>
+              <button class="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+
+        <!-- slot 3 -->
+        <div class="slot-wrap" data-index="2">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 3 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              <👁️</a>
+              #⬇️</a>
+              <button class="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+
+        <!-- slot 4 -->
+        <div class="slot-wrap" data-index="3">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 4 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              #👁️</a>
+              #⬇️</a>
+              <button class="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+
+        <!-- slot 5 -->
+        <div class="slot-wrap" data-index="4">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 5 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              #👁️</a>
+              #⬇️</a>
+              <button class="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+
+        <!-- slot 6 -->
+        <div class="slot-wrap" data-index="5">
+          <div class="slot empty" tabindex="0">
+            <div class="icon">⬆️</div>
+            <div class="meta">
+              <div class="name">Espacio 6 (sin archivo)</div>
+              <div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>
+              <progress value="0" max="100" hidden></progress>
+            </div>
+            <div class="quick-actions" aria-hidden="true">
+              #👁️</a>
+              #⬇️</a>
+              <button class="qa-btn remove" type="button" title="Eliminar" aria-label="Eliminar">🗑️</button>
+            </div>
+          </div>
+          <div class="selectbar">
+            <button class="select" type="button">Seleccionar</button>
+            <input class="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z" hidden/>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button id="clearAll" class="btn btn-secondary small" type="button">Limpiar todo</button>
+      </div>
+    </aside>
+
+    <!-- ====== CONTENIDO DERECHA ====== -->
+    <main class="content">
+      <section class="hero">
+        <div class="hero-wrap">
+          <div class="hero-text">
+            <h1>Hola, soy <span class="accent">Juan José De León Guzmán</span></h1>
+            <p class="lead">Estudiante de Ingeniería en Sistemas de Información y Ciencias de la Computación. Enfocado en fundamentos, buenas prácticas y soluciones web claras.</p>
+            <div class="cta-row">
+              <button id="saludoBtn" class="btn btn-secondary" type="button">Salúdame</button>
+            </div>
+          </div>
+          <figure class="avatar">
+            <div class="photo"><img id="avatarImg" alt="Foto de Juan José De León Guzmán"/></div>
+            <figcaption class="actions">
+              <button id="btnCambiarFoto" class="btn btn-secondary small" type="button">Cambiar foto</button>
+              <button id="btnQuitarFoto" class="btn btn-secondary small" type="button">Quitar foto</button>
+              <input id="inputFoto" type="file" accept="image/*" hidden>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="educacion">
+        <h2>Educación</h2>
+        <div class="edu">
+          <article class="edu-item">
+            <div class="title">Ingeniería en Sistemas de Información y Ciencias de la Computación</div>
+            <div class="org">Universidad Mariano Gálvez de Guatemala · 2023 – Presente</div>
+            <ul class="edu-list">
+              <li>Desarrollo web: HTML, CSS y JavaScript.</li>
+              <li>Buenas prácticas: accesibilidad, rendimiento y control de versiones (Git).</li>
+              <li>Fundamentos de CS y resolución de problemas.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <small>© <span id="year"></span> Juan José De León Guzmán. Hecho con HTML, CSS y JS.</small>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // ====== Utilidades
+    const $$ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+    function removeDiacritics(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+    function getInitials(nombre){
+      const ascii = removeDiacritics(nombre).trim().split(/\s+/);
+      const a = ascii[0] ? ascii[0][0] : '';
+      const b = ascii[1] ? ascii[1][0] : '';
+      return (a+b).toUpperCase().slice(0,2);
+    }
+    function prettySize(bytes){
+      const units = ['B','KB','MB','GB']; let i=0, n=bytes;
+      while(n>=1024 && i<units.length-1){ n/=1024; i++; }
+      const decimals = (n<10 && i>0) ? 1 : 0;
+      return n.toFixed(decimals) + ' ' + units[i];
+    }
+    function fileIcon(type, name){
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      if (type.indexOf('pdf')>-1 || ext==='pdf') return '📄';
+      if (type.indexOf('image/')===0 || ['png','jpg','jpeg','webp'].includes(ext)) return '🖼️';
+      if (ext==='doc' || ext==='docx') return '📝';
+      if (['zip','rar','7z'].includes(ext)) return '🗜️';
+      if (ext==='txt') return '📘';
+      return '📦';
+    }
+    function createAvatarPlaceholder(initials){
+      const svg = `
+      <svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>
+        <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
+          <stop offset='0%' stop-color='#1f2937'/><stop offset='100%' stop-color='#0b0f1a'/>
+        </linearGradient></defs>
+        <rect width='100%' height='100%' fill='url(#g)'/>
+        <text x='50%' y='52%' dominant-baseline='middle' text-anchor='middle'
+          font-family='Segoe UI, Roboto, Ubuntu, sans-serif' font-size='120' fill='#a5b4fc' style='letter-spacing:4px;'>
+          ${initials}
+        </text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // ====== Tema claro/oscuro
+    (function(){
+      const rootEl = document.documentElement;
+      const toggle = $('#{themeToggle}');
+      function $(id){ return document.getElementById(id.replace('#','')); }
+      function aplicarTema(tema){ tema==='light' ? rootEl.classList.add('light') : rootEl.classList.remove('light'); }
+      aplicarTema(localStorage.getItem('tema') || 'dark');
+      toggle.addEventListener('click', function(){
+        const isLight = rootEl.classList.toggle('light');
+        localStorage.setItem('tema', isLight ? 'light' : 'dark');
+      });
+    })();
+
+    // ====== Logo iniciales + año
+    (function(){
+      const initials = getInitials('Juan José De León Guzmán');
+      const logo = document.getElementById('logoInitials');
+      if (logo) logo.textContent = initials;
+      const y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+    })();
+
+    // ====== Saludo
+    $$('#saludoBtn').addEventListener('click', () => {
+      const nombre = prompt('¿Cómo te llamas?');
+      if (nombre && nombre.trim()) alert(`¡Mucho gusto, ${nombre.trim()}! 👋`);
+    });
+
+    // ====== Avatar (persistencia local)
+    (function(){
+      const avatarImg = $$('#avatarImg');
+      const btnCambiar = $$('#btnCambiarFoto');
+      const btnQuitar = $$('#btnQuitarFoto');
+      const input = $$('#inputFoto');
+      const saved = localStorage.getItem('avatarDataUrl');
+      avatarImg.src = saved ? saved : createAvatarPlaceholder(getInitials('Juan José De León Guzmán'));
+      btnCambiar.addEventListener('click', () => input.click());
+      input.addEventListener('change', (e)=>{
+        const f = (e.target.files || [])[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { alert('El archivo debe ser una imagen.'); return; }
+        if (f.size > 2*1024*1024 && !confirm('La imagen pesa más de 2MB. ¿Continuar igualmente?')) return;
+        const reader = new FileReader();
+        reader.onload = ()=>{ localStorage.setItem('avatarDataUrl', reader.result); avatarImg.src = reader.result; };
+        reader.readAsDataURL(f);
+      });
+      btnQuitar.addEventListener('click', ()=>{
+        localStorage.removeItem('avatarDataUrl');
+        avatarImg.src = createAvatarPlaceholder(getInitials('Juan José De León Guzmán'));
+      });
+    })();
+
+    // ====== Panel izquierdo: 6 espacios con acciones discretas
+    (function(){
+      const MAX_SIZE = 25 * 1024 * 1024; // 25MB
+      const slotsWrap = $$('#slots');
+      const countBadge = $$('#slotsCount');
+      const clearAllBtn = $$('#clearAll');
+      const wraps = $$$('.slot-wrap', slotsWrap);
+      const slotsData = new Array(wraps.length).fill(null); // { file, url }
+
+      wraps.forEach((wrap, i)=>{
+        const slot = wrap.querySelector('.slot');
+        const selectbar = wrap.querySelector('.selectbar');
+        const btnSelect = wrap.querySelector('.select');
+        const fileInput = wrap.querySelector('.file');
+        const aView = slot.querySelector('.view');
+        const aDownload = slot.querySelector('.download');
+        const btnRemove = slot.querySelector('.remove');
+        const progress = slot.querySelector('progress');
+
+        // Seleccionar (debajo del slot)
+        btnSelect.addEventListener('click', ()=> fileInput.click());
+        fileInput.addEventListener('change', (e)=>{
+          const f = (e.target.files || [])[0];
+          if (!f) return;
+          assignFile(i, f);
+        });
+
+        // Eliminar
+        btnRemove.addEventListener('click', ()=>{
+          if (!slotsData[i]) return;
+          if (!confirm(`Eliminar este archivo del espacio ${i+1}?`)) return;
+          clearSlot(i);
+        });
+
+        // Atajos teclado
+        slot.addEventListener('keydown', (e)=>{
+          if ((e.key === 'Delete' || e.key === 'Backspace') && slotsData[i]){
+            e.preventDefault();
+            clearSlot(i);
+          }
+        });
+
+        // Drag & drop
+        ['dragenter','dragover'].forEach(ev=>{
+          slot.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); slot.classList.add('hover'); });
+        });
+        ['dragleave','drop'].forEach(ev=>{
+          slot.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); if(ev!=='drop') slot.classList.remove('hover'); });
+        });
+        slot.addEventListener('drop', (e)=>{
+          slot.classList.remove('hover');
+          const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+          if (!files.length) return;
+          assignFile(i, files[0]);
+        });
+
+        function assignFile(index, file){
+          if (file.size > MAX_SIZE){ alert('El archivo excede 25MB.'); return; }
+          // Limpia URL previa
+          if (slotsData[index] && slotsData[index].url){
+            try{ URL.revokeObjectURL(slotsData[index].url); }catch{}
+          }
+          // Progreso local
+          const reader = new FileReader();
+          progress.hidden = false; progress.value = 0;
+          reader.onprogress = (e)=>{ if (e.lengthComputable) progress.value = Math.round((e.loaded/e.total)*100); };
+          reader.onload = ()=>{
+            const url = URL.createObjectURL(file);
+            slotsData[index] = { file, url };
+            // UI
+            slot.classList.remove('empty');
+            slot.querySelector('.icon').textContent = fileIcon(file.type, file.name);
+            slot.querySelector('.name').textContent = file.name;
+            slot.querySelector('.sub').textContent = prettySize(file.size);
+            aView.href = url;
+            aDownload.href = url; aDownload.setAttribute('download', file.name);
+            btnRemove.disabled = false;
+            selectbar.style.display = 'none';
+            progress.hidden = true;
+            updateCount();
+          };
+          reader.onerror = ()=>{ alert('Error al leer el archivo.'); progress.hidden = true; };
+          reader.readAsArrayBuffer(file);
+        }
+
+        function clearSlot(index){
+          const data = slotsData[index];
+          if (data && data.url){ try{ URL.revokeObjectURL(data.url); }catch{} }
+          slotsData[index] = null;
+          // Restaurar UI
+          slot.classList.add('empty');
+          slot.querySelector('.icon').textContent = '⬆️';
+          slot.querySelector('.name').textContent = `Espacio ${index+1} (sin archivo)`;
+          slot.querySelector('.sub').textContent = 'PDF, imágenes, DOCX, ZIP · máx. 25MB';
+          aView.href = '#'; aDownload.href = '#'; aDownload.removeAttribute('download');
+          btnRemove.disabled = true;
+          progress.value = 0; progress.hidden = true;
+          selectbar.style.display = 'flex';
+          updateCount();
+        }
+
+        // Exponer para limpiar todos
+        wrap._clear = ()=> clearSlot(i);
+      });
+
+      function updateCount(){
+        const filled = slotsData.filter(Boolean).length;
+        countBadge.textContent = `${filled}/${wraps.length}`;
+      }
+
+      clearAllBtn.addEventListener('click', ()=>{
+        if (!confirm(`¿Seguro que quieres limpiar los ${wraps.length} espacios?`)) return;
+        wraps.forEach(wrap => wrap._clear && wrap._clear());
+      });
+
+      updateCount();
+    })();
+  </script>
+
+  <script>
+    // Asegurar que el tema inicial se aplique antes del primer repintado
+    (function primeTheme(){
+      const tema = localStorage.getItem('tema');
+      if (tema === 'light') document.documentElement.classList.add('light');
+    })();
+  </script>
+</body>
+</html>
