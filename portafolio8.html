@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Portafolio | Juan José De León Guzmán</title>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    /* =======================
+       ESTILOS (tonos azules)
+    ======================= */
+    const css = `
+    :root{
+      --bg:#0b0f1a;        /* fondo azul grisáceo oscuro */
+      --fg:#e8eef4;        /* texto */
+      --accent:#2563eb;    /* azul principal */
+      --accent2:#06b6d4;   /* cian auxiliar (sutil) */
+      --card:#0f172a;      /* paneles */
+      --muted:#94a3b8;     /* texto secundario */
+      --border:#1e293b;    /* bordes */
+    }
+    :root.light{
+      --bg:#ffffff;
+      --fg:#0f172a;
+      --accent:#2563eb;
+      --accent2:#0891b2;
+      --card:#f1f5f9;
+      --muted:#475569;
+      --border:#cbd5e1;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.6 system-ui,Segoe UI,Roboto,Ubuntu,sans-serif;
+      background:var(--bg); color:var(--fg);
+    }
+    a{color:var(--accent)}
+    .container{width:min(1200px,94%); margin-inline:auto}
+    .site-header{padding:1rem 0 2rem; border-bottom:1px solid var(--border)}
+    nav{display:flex; justify-content:space-between; align-items:center; gap:.75rem}
+    .logo{color:var(--fg); text-decoration:none; font-weight:800; font-size:1.05rem; letter-spacing:.5px}
+    .icon-btn{background:none; border:1px solid var(--border); color:var(--fg); padding:.5rem .75rem; border-radius:.55rem; cursor:pointer}
+
+    .btn{background:var(--accent); border:none; color:#eef6ff; padding:.65rem 1rem; border-radius:.6rem; font-weight:700; cursor:pointer; text-decoration:none}
+    .btn-secondary{background:transparent; border:1px solid var(--border); color:var(--fg)}
+    .btn.small, .btn-secondary.small{padding:.35rem .6rem; font-size:.9rem}
+
+    /* ====== LAYOUT: Panel izquierdo (6 slots) + contenido ====== */
+    .layout{display:grid; grid-template-columns:320px 1fr; gap:2rem; padding:2rem 0}
+    @media (max-width: 980px){ .layout{grid-template-columns:1fr} }
+    .side{
+      position:sticky; top:1rem; align-self:start;
+      background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1rem;
+    }
+    .side-header{display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.5rem}
+    .pill{display:inline-flex; align-items:center; gap:.4rem; padding:.3rem .55rem; border:1px solid var(--border); border-radius:.6rem; color:var(--muted); background:transparent; font-size:.9rem}
+    .side .lead.small{color:var(--muted); font-size:.93rem; margin:.25rem 0 1rem}
+    .slots{display:flex; flex-direction:column; gap:.75rem}
+
+    /*  🔧 Ajuste: que el contenido de cada slot NO se vea centrado,
+        sino pegado arriba/izquierda */
+    .slot{
+      border:2px dashed var(--border); border-radius:.8rem; padding:.6rem .7rem;
+      display:grid; grid-template-columns:28px 1fr auto; gap:.75rem;
+      align-items:start; /* <— antes estaba 'center' */
+      background:transparent; outline:none;
+      text-align:left; /* por si acaso en algunos navegadores */
+    }
+    .slot:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent)}
+    .slot.empty{opacity:.95}
+    .slot.hover{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, transparent)}
+    .slot .icon{font-size:1.25rem; align-self:start;}    /* <— forzar arriba */
+    .slot .meta{min-width:0; align-self:start;}         /* <— forzar arriba */
+    .slot .name{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600}
+    .slot .sub{color:var(--muted); font-size:.9rem}
+    .slot .actions{display:flex; gap:.4rem; flex-wrap:wrap; justify-self:end; align-self:start;} /* <— arriba y a la derecha */
+    .slot a, .slot button{border:1px solid var(--border); background:transparent; color:var(--fg); padding:.35rem .55rem; border-radius:.55rem; cursor:pointer; text-decoration:none; font-size:.9rem}
+    .slot .remove{border-color:#3f2b2b}
+    .slot progress{width:150px; height:10px; accent-color:var(--accent); margin-top:.3rem}
+    .side .footer-actions{display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem}
+
+    /* ====== CONTENIDO DERECHA ====== */
+    .hero{padding:.5rem 0 2rem}
+    .hero-wrap{display:grid; align-items:center; gap:2rem; grid-template-columns:1.4fr 0.6fr}
+    @media (max-width: 980px){ .hero-wrap{grid-template-columns:1fr} }
+    .hero h1{font-size:clamp(1.8rem,3vw,2.6rem); margin:.2rem 0}
+    .accent{color:var(--accent)}
+    .lead{color:var(--muted); max-width:70ch}
+    .cta-row{display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1rem}
+    .avatar{display:flex; flex-direction:column; align-items:center; gap:.6rem}
+    .avatar .photo{width:160px; height:160px; border-radius:50%; overflow:hidden; border:3px solid var(--accent); box-shadow:0 6px 26px rgba(0,0,0,.25); background:linear-gradient(135deg, #111827, #0b0f1a)}
+    .avatar .photo img{width:100%; height:100%; object-fit:cover; display:block}
+    .avatar .actions{display:flex; gap:.5rem; flex-wrap:wrap}
+
+    h2{margin:1.5rem 0 1rem}
+
+    /* ====== Educación (timeline) ====== */
+    .edu{display:grid; gap:1rem}
+    .edu-item{background:var(--card); border:1px solid var(--border); border-radius:.9rem; padding:1rem; display:grid; gap:.25rem}
+    .edu-item .title{font-weight:700}
+    .edu-item .org{color:var(--muted)}
+    .edu-list{margin:.4rem 0 0; padding-left:1.1rem}
+    .edu-list li{margin:.15rem 0; color:var(--muted)}
+
+    .site-footer{padding:2rem 0; border-top:1px solid var(--border); margin-top:2rem}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+    `;
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    /* =======================
+       DATA del sitio
+    ======================= */
+    const data = {
+      nombre: "Juan José De León Guzmán",
+      rol: "Estudiante de Ingeniería en Sistemas de Información y Ciencias de la Computación",
+    };
+
+    /* =======================
+       Helpers
+    ======================= */
+    const $$ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$$ = (sel, ctx=document) => Array.prototype.slice.call(ctx.querySelectorAll(sel));
+    function removeDiacritics(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+    function getInitials(nombre){
+      const ascii = removeDiacritics(nombre).trim().split(/\s+/);
+      const a = ascii[0] ? ascii[0][0] : '';
+      const b = ascii[1] ? ascii[1][0] : '';
+      return (a+b).toUpperCase().slice(0,2);
+    }
+    const initials = getInitials(data.nombre);
+
+    function createAvatarPlaceholder(initials){
+      const svg = `
+      <svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>
+        <defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
+          <stop offset='0%' stop-color='#1f2937'/><stop offset='100%' stop-color='#0b0f1a'/>
+        </linearGradient></defs>
+        <rect width='100%' height='100%' fill='url(#g)'/>
+        <text x='50%' y='52%' dominant-baseline='middle' text-anchor='middle'
+          font-family='Segoe UI, Roboto, Ubuntu, sans-serif' font-size='120' fill='#a5b4fc' style='letter-spacing:4px;'>
+          ${initials}
+        </text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function prettySize(bytes){
+      const units = ['B','KB','MB','GB']; let i=0, n=bytes;
+      while(n>=1024 && i<units.length-1){ n/=1024; i++; }
+      const decimals = (n<10 && i>0) ? 1 : 0;
+      return n.toFixed(decimals) + ' ' + units[i];
+    }
+    function fileIcon(type, name){
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      if (type.indexOf('pdf')>-1 || ext==='pdf') return '📄';
+      if (type.indexOf('image/')===0 || ['png','jpg','jpeg','webp'].indexOf(ext)>-1) return '🖼️';
+      if (ext==='doc' || ext==='docx') return '📝';
+      if (['zip','rar','7z'].indexOf(ext)>-1) return '🗜️';
+      if (ext==='txt') return '📘';
+      return '📦';
+    }
+
+    /* =======================
+       Plantillas (HTML)
+    ======================= */
+    function Education(){
+      return [
+        '<section id="educacion">',
+          '<h2>Educación</h2>',
+          '<div class="edu">',
+            '<article class="edu-item">',
+              '<div class="title">Ingeniería en Sistemas de Información y Ciencias de la Computación</div>',
+              '<div class="org">Universidad Mariano Gálvez de Guatemala · 2023 – Presente</div>',
+              '<ul class="edu-list">',
+                '<li>Desarrollo web: HTML, CSS y JavaScript.</li>',
+                '<li>Buenas prácticas: accesibilidad, rendimiento y control de versiones (Git).</li>',
+                '<li>Fundamentos de CS y resolución de problemas.</li>',
+              '</ul>',
+            '</article>',
+          '</div>',
+        '</section>'
+      ].join('');
+    }
+
+    function App(){
+      const year = new Date().getFullYear();
+      return [
+        '<header class="site-header">',
+          '<nav class="container">',
+            '<'+initials+'</a>',
+            '<div><button id="themeToggle" class="icon-btn" aria-label="Cambiar tema">🌓</button></div>',
+          '</nav>',
+        '</header>',
+
+        '<div class="container layout">',
+          /* ====== PANEL IZQUIERDO: 6 SLOTS ====== */
+          '<aside id="panelSubidas" class="side">',
+            '<div class="side-header">',
+              '<h2 style="margin:0">Subir archivos</h2>',
+              '<span id="slotsCount" class="pill">0/6</span>',
+            '</div>',
+            '<p class="lead small">Arrastra a un espacio o usa “Seleccionar”. Máx. 25MB por archivo.</p>',
+            '<div id="slots" class="slots"></div>',
+            '<div class="footer-actions">',
+              '<button id="clearAll" class="btn btn-secondary small" type="button">Limpiar todo</button>',
+            '</div>',
+          '</aside>',
+
+          /* ====== CONTENIDO DERECHA ====== */
+          '<main class="content">',
+            '<section class="hero">',
+              '<div class="hero-wrap">',
+                '<div class="hero-text">',
+                  '<h1>Hola, soy <span class="accent">'+data.nombre+'</span></h1>',
+                  '<p class="lead">'+data.rol+'. Enfocado en fundamentos, buenas prácticas y soluciones web claras.</p>',
+                  '<div class="cta-row">',
+                    '<button id="saludoBtn" class="btn btn-secondary" type="button">Salúdame</button>',
+                  '</div>',
+                '</div>',
+                '<figure class="avatar">',
+                  '<div class="photo"><img id="avatarImg" alt="Foto de '+data.nombre+'"/></div>',
+                  '<figcaption class="actions">',
+                    '<button id="btnCambiarFoto" class="btn btn-secondary small" type="button">Cambiar foto</button>',
+                    '<button id="btnQuitarFoto" class="btn btn-secondary small" type="button">Quitar foto</button>',
+                    '<input id="inputFoto" type="file" accept="image/*" hidden>',
+                  '</figcaption>',
+                '</figure>',
+              '</div>',
+            '</section>',
+
+            Education(),
+
+            '<footer class="site-footer">',
+              '<small>© <span id="year">'+year+'</span> '+data.nombre+'. Hecho con HTML, CSS y JS.</small>',
+            '</footer>',
+          '</main>',
+        '</div>'
+      ].join('');
+    }
+
+    /* =======================
+       Montaje
+    ======================= */
+    const root = document.getElementById('app');
+    root.innerHTML = App();
+
+    /* =======================
+       Interacciones
+    ======================= */
+
+    // Tema claro/oscuro
+    (function(){
+      var rootEl = document.documentElement;
+      var toggle = document.getElementById('themeToggle');
+      function aplicarTema(tema){ tema==='light' ? rootEl.classList.add('light') : rootEl.classList.remove('light'); }
+      aplicarTema(localStorage.getItem('tema') || 'dark');
+      toggle.addEventListener('click', function(){
+        var isLight = rootEl.classList.toggle('light');
+        localStorage.setItem('tema', isLight ? 'light' : 'dark');
+      });
+    })();
+
+    // Saludo
+    document.getElementById('saludoBtn').addEventListener('click', function(){
+      var nombre = prompt('¿Cómo te llamas?');
+      if (nombre && nombre.trim()) alert('¡Mucho gusto, ' + nombre.trim() + '! 👋');
+    });
+
+    // Avatar (persistencia local)
+    (function(){
+      var avatarImg = document.getElementById('avatarImg');
+      var btnCambiar = document.getElementById('btnCambiarFoto');
+      var btnQuitar = document.getElementById('btnQuitarFoto');
+      var input = document.getElementById('inputFoto');
+      var saved = localStorage.getItem('avatarDataUrl');
+      avatarImg.src = saved ? saved : createAvatarPlaceholder(getInitials(data.nombre));
+      btnCambiar.addEventListener('click', function(){ input.click(); });
+      input.addEventListener('change', function(e){
+        var f = (e.target.files || [])[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { alert('El archivo debe ser una imagen.'); return; }
+        if (f.size > 2 * 1024 * 1024 && !confirm('La imagen pesa más de 2MB. ¿Continuar igualmente?')) return;
+        var reader = new FileReader();
+        reader.onload = function(){ localStorage.setItem('avatarDataUrl', reader.result); avatarImg.src = reader.result; };
+        reader.readAsDataURL(f);
+      });
+      btnQuitar.addEventListener('click', function(){
+        localStorage.removeItem('avatarDataUrl');
+        avatarImg.src = createAvatarPlaceholder(getInitials(data.nombre));
+      });
+    })();
+
+    // ====== Panel izquierdo: 6 espacios (eliminar uno a uno) ======
+    (function(){
+      var slotsContainer = document.getElementById('slots');
+      var countBadge = document.getElementById('slotsCount');
+      var clearAllBtn = document.getElementById('clearAll');
+      var MAX_SIZE = 25 * 1024 * 1024; // 25MB
+      var ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt,.zip,.rar,.7z";
+      var TOTAL_SLOTS = 6;
+      var slotsData = new Array(TOTAL_SLOTS).fill(null); // { file, url }
+
+      for (var i=0; i<TOTAL_SLOTS; i++){ slotsContainer.appendChild(createSlot(i)); }
+      updateCount();
+
+      clearAllBtn.addEventListener('click', function(){
+        if (!confirm('¿Seguro que quieres limpiar los '+TOTAL_SLOTS+' espacios?')) return;
+        for (var i=0;i<TOTAL_SLOTS;i++){ clearSlot(i); }
+      });
+
+      function createSlot(index){
+        var el = document.createElement('div');
+        el.className = 'slot empty';
+        el.setAttribute('data-index', index);
+        el.setAttribute('tabindex', '0');
+        el.innerHTML =
+          '<div class="icon">⬆️</div>'+
+          '<div class="meta">'+
+            '<div class="name">Espacio '+(index+1)+' (sin archivo)</div>'+
+            '<div class="sub">PDF, imágenes, DOCX, ZIP · máx. 25MB</div>'+
+            '<progress value="0" max="100" hidden></progress>'+
+          '</div>'+
+          '<div class="actions">'+
+            '<button class="select">Seleccionar</button>'+
+            '#Ver</a>'+
+            '#Descargar</a>'+
+            '<button class="remove" hidden title="Eliminar">🗑️ Eliminar</button>'+
+            '<input class="file" type="file" accept="'+ACCEPT+'" hidden />'+
+          '</div>';
+
+        var fileInput = el.querySelector('.file');
+        var btnSelect = el.querySelector('.select');
+        var btnRemove = el.querySelector('.remove');
+        var aView = el.querySelector('.view');
+        var aDownload = el.querySelector('.download');
+        var progress = el.querySelector('progress');
+
+        // Seleccionar
+        btnSelect.addEventListener('click', function(){ fileInput.click(); });
+        fileInput.addEventListener('change', function(e){
+          var f = (e.target.files || [])[0];
+          if (!f) return;
+          assignFile(index, f, el, progress, aView, aDownload, btnRemove);
+        });
+
+        // Eliminar uno por uno
+        btnRemove.addEventListener('click', function(){
+          if (!confirm('Eliminar este archivo del espacio '+(index+1)+'?')) return;
+          clearSlot(index);
+        });
+
+        // Atajos: Delete/Backspace elimina
+        el.addEventListener('keydown', function(e){
+          if ((e.key === 'Delete' || e.key === 'Backspace') && slotsData[index]){
+            e.preventDefault();
+            clearSlot(index);
+          }
+        });
+
+        // Drag & drop por slot
+        ;['dragenter','dragover'].forEach(function(ev){
+          el.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); el.classList.add('hover'); });
+        });
+        ;['dragleave','drop'].forEach(function(ev){
+          el.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); if(ev!=='drop') el.classList.remove('hover'); });
+        });
+        el.addEventListener('drop', function(e){
+          el.classList.remove('hover');
+          var files = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+          if (!files.length) return;
+          assignFile(index, files[0], el, progress, aView, aDownload, btnRemove);
+        });
+
+        return el;
+      }
+
+      function assignFile(index, file, el, progress, aView, aDownload, btnRemove){
+        if (file.size > MAX_SIZE){ alert('El archivo excede 25MB.'); return; }
+
+        // Limpia URL previa si existía
+        if (slotsData[index] && slotsData[index].url){
+          try{ URL.revokeObjectURL(slotsData[index].url); }catch(e){}
+        }
+
+        // Progreso local
+        var reader = new FileReader();
+        progress.hidden = false;
+        progress.value = 0;
+
+        reader.onprogress = function(e){
+          if (e.lengthComputable) progress.value = Math.round((e.loaded / e.total)*100);
+        };
+        reader.onload = function(){
+          var url = URL.createObjectURL(file);
+          slotsData[index] = { file:file, url:url };
+
+          // UI
+          el.classList.remove('empty');
+          el.querySelector('.icon').textContent = fileIcon(file.type, file.name);
+          el.querySelector('.name').textContent = file.name;
+          el.querySelector('.sub').textContent = prettySize(file.size);
+          aView.href = url; aView.hidden = false;
+          aDownload.href = url; aDownload.download = file.name; aDownload.hidden = false;
+          btnRemove.hidden = false;
+          progress.hidden = true;
+          el.querySelector('.select').hidden = true;
+
+          updateCount();
+        };
+        reader.onerror = function(){ alert('Error al leer el archivo.'); progress.hidden = true; };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function clearSlot(index){
+        var el = slotsContainer.querySelector('.slot[data-index="'+index+'"]');
+        var data = slotsData[index];
+        if (data && data.url){ try{ URL.revokeObjectURL(data.url); }catch(e){} }
+        slotsData[index] = null;
+
+        // Restaurar UI del slot
+        el.classList.add('empty');
+        el.querySelector('.icon').textContent = '⬆️';
+        el.querySelector('.name').textContent = 'Espacio '+(index+1)+' (sin archivo)';
+        el.querySelector('.sub').textContent = 'PDF, imágenes, DOCX, ZIP · máx. 25MB';
+        el.querySelector('.view').hidden = true;
+        el.querySelector('.download').hidden = true;
+        el.querySelector('.remove').hidden = true;
+        el.querySelector('.select').hidden = false;
+        var prog = el.querySelector('progress'); prog.value = 0; prog.hidden = true;
+
+        updateCount();
+      }
+
+      function updateCount(){
+        var filled = slotsData.filter(Boolean).length;
+        countBadge.textContent = filled + '/'+TOTAL_SLOTS;
+      }
+    })();
+
+    // Año dinámico
+    (function(){ var y = new Date().getFullYear(); var s = document.getElementById('year'); if (s) s.textContent = y; })();
+  </script>
+</body>
+</html>
